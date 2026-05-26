@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Quiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body onload="onloadEsconder()">
+  <div id="pontuacaoEJogo">
+        <button id="btnIniciarQuiz" onclick="iniciarQuiz()">INICIAR QUIZ</button>
+
+        <div id="pontuacao" class="flex-colunar width-fit-content border-primary">
+            <div id="pontuacaoDuranteJogo" class="flex-colunar padding-8">
+                <span class="width-fit-content">Quantidade de acertos: <span id="spanCertas"></span></span>
+                <span class="width-fit-content">Quantidade de erros: <span id="spanErradas"></span></span>
+            </div>
+            <div id="pontuacaoFinalJogo" class="flex-colunar padding-8">
+                <span id="pontuacaoFinal" class="width-fit-content">Pontuação Final:
+                 <span id="spanPontuacaoFinal">***</span>
+                </span>
+                <span id="msgFinal" class="width-fit-content">***</span>
+            </div>
+        </div>
+
+        <div id="jogo" class="width-fit-content flex-colunar border-secondary">
+
+            <div id="infoQuestao" class="padding-8">
+                <span>Questão atual: <span id="spanNumeroDaQuestaoAtual"></span> de <span id="qtdQuestoes"></span>
+                    questões.</span>
+            </div>
+
+            <div id="perguntaDaQuestaoAtual" class="padding-8">
+                <span id="spanQuestaoExibida" class="text-bold"></span>
+            </div>
+
+            <div id="infoAlternativas" class="padding-8">
+                <span><em>Escolha uma opção dentre as abaixo:</em></span>
+            </div>
+
+            <div id="opcoes" class="flex-colunar padding-8">
+                <span>
+                    <input type="radio" id="primeiraOpcao" name="option" class="radio" value="alternativaA" />
+                    <label for="primeiraOpcao" class="option" id="labelOpcaoUm"></label>
+                </span>
+                <span>
+                    <input type="radio" id="segundaOpcao" name="option" class="radio" value="alternativaB" />
+                    <label for="segundaOpcao" class="option" id="labelOpcaoDois"></label>
+                </span>
+                <span>
+                    <input type="radio" id="terceiraOpcao" name="option" class="radio" value="alternativaC" />
+                    <label for="terceiraOpcao" class="option" id="labelOpcaoTres"></label>
+                </span>
+                <span>
+                    <input type="radio" id="quartaOpcao" name="option" class="radio" value="alternativaD" />
+                    <label for="quartaOpcao" class="option" id="labelOpcaoQuatro"></label>
+                </span>
+            </div>
+
+            <div id="botoes" class="flex-colunar padding-8">
+                <button onclick="submeter()" id="btnSubmeter">Submeter resposta</button>
+                <button onclick="avancar()" id="btnProx" disabled>Avançar para próxima questão</button>
+                <!-- <button onclick="finalizar()" id="btnConcluir" disabled>Finalizar Quiz</button> -->
+                <button onclick="tentarNovamente()" id="btnTentarNovamente" disabled>Tentar novamente</button>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>
+<script>
+    const listaDeQuestoes = [
+
+        {
+            pergunta: "O que é a CPU (Unidade Central de Processamento)?",
+            alternativaA: "Sistema de conexões físicas que transporta dados entre componentes do computador.",
+            alternativaB: "Chip responsável por controlar o acesso direto à memória sem passar pelo processador.",
+            alternativaC: "Memória temporária que armazena dados enquanto o computador está ligado.",
+            alternativaD: "Componente do processador que realiza cálculos e processa instruções e dados.",
+            alternativaCorreta: "alternativaD"
+        },
+
+        {
+            pergunta: "O que é a ULA (Unidade Lógica e Aritmética)?",
+            alternativaA: "Barramento interno que conecta a CPU à memória RAM.",
+            alternativaB: "Parte da CPU que executa operações de cálculo aritmético e lógico.",
+            alternativaC: "Módulo de memória que armazena temporariamente os resultados de operações do processador.",
+            alternativaD: "Componente responsável por decodificar e buscar instruções na memória.",
+            alternativaCorreta: "alternativaB"
+        },
+
+        {
+            pergunta: "Onde se localizam os registradores e para que servem?",
+            alternativaA: "Ficam no HD e guardam dados permanentes do sistema de arquivos.",
+            alternativaB: "Ficam na placa-mãe e armazenam o firmware do sistema operacional.",
+            alternativaC: "Ficam na memória RAM e controlam o endereçamento dos processos em execução.",
+            alternativaD: "Ficam dentro da CPU e armazenam dados temporários usados durante o processamento.",
+            alternativaCorreta: "alternativaD"
+        },
+
+        {
+            pergunta: "Qual memória guarda dados essenciais do sistema (firmware) e funciona mesmo sem energia elétrica, sem que esses dados possam ser alterados pelo usuário?",
+            alternativaA: "Memória ROM.",
+            alternativaB: "Memória Flash.",
+            alternativaC: "Memória de massa (HD/SSD).",
+            alternativaD: "Memória RAM.",
+            alternativaCorreta: "alternativaA"
+        },
+
+        {
+            pergunta: "Como a memória EPROM tem seus dados apagados?",
+            alternativaA: "O chip é submetido a campos magnéticos de alta intensidade para demagnetização.",
+            alternativaB: "O chip é removido e exposto à luz ultravioleta por cerca de 20 a 30 minutos.",
+            alternativaC: "Os dados são apagados eletricamente pelo próprio sistema, sem remoção do chip.",
+            alternativaD: "A memória é formatada via software pelo sistema operacional.",
+            alternativaCorreta: "alternativaB"
+        },
+
+        {
+            pergunta: "O que é o DMA e por que ele existe?",
+            alternativaA: "É um controlador que permite transferências diretas entre periféricos e memória, sem ocupar a CPU.",
+            alternativaB: "É um protocolo de comunicação entre a CPU e a memória ROM durante a inicialização.",
+            alternativaC: "É um registrador especial da CPU usado para acelerar operações de ponto flutuante.",
+            alternativaD: "É um barramento dedicado que conecta o processador às placas de expansão PCIe.",
+            alternativaCorreta: "alternativaA"
+        },
+
+        {
+            pergunta: "O que é o Chip Select (CS)?",
+            alternativaA: "Uma linha do barramento de dados responsável por indicar o tipo de operação (leitura ou escrita).",
+            alternativaB: "Um sinal de clock que sincroniza a comunicação entre CPU e memória cache.",
+            alternativaC: "Um registrador interno que seleciona qual núcleo do processador executará a próxima instrução.",
+            alternativaD: "Um pino de controle que ativa ou desativa componentes específicos em um barramento compartilhado.",
+            alternativaCorreta: "alternativaD"
+        },
+
+        {
+            pergunta: "Qual é a diferença entre o address bus e o data bus?",
+            alternativaA: "O address bus indica onde os dados estão ou devem ir; o data bus transporta os dados propriamente ditos.",
+            alternativaB: "O address bus transporta dados em alta velocidade; o data bus controla a sincronização do clock.",
+            alternativaC: "O address bus conecta a CPU à GPU; o data bus conecta a CPU à memória RAM.",
+            alternativaD: "O address bus é bidirecional; o data bus é unidirecional e só opera em modo leitura.",
+            alternativaCorreta: "alternativaA"
+        },
+
+        {
+            pergunta: "O que é um processador dual core e um quad core?",
+            alternativaA: "Dual core usa dois chips físicos separados na placa-mãe; quad core usa quatro chips.",
+            alternativaB: "Dual core processa 2 bits por ciclo; quad core processa 4 bits por ciclo de clock.",
+            alternativaC: "Dual core tem 2 núcleos de processamento; quad core tem 4 núcleos independentes no mesmo chip.",
+            alternativaD: "Dual core executa duas threads por núcleo via hyper-threading; quad core executa quatro threads por núcleo.",
+            alternativaCorreta: "alternativaC"
+        }
+    ]
+
+    // variáveis globais    
+    let numeroDaQuestaoAtual = 0
+    let pontuacaoFinal = 0
+    let tentativaIncorreta = 0
+    let certas = 0
+    let erradas = 0
+    let quantidadeDeQuestoes = listaDeQuestoes.length
+    // let isUltima = numeroDaQuestaoAtual == quantidadeDeQuestoes-1 ? true : false
+
+    function onloadEsconder() {
+        document.getElementById('pontuacao').style.display = "none"
+        document.getElementById('jogo').style.display = "none"
+    }
+
+    function iniciarQuiz() {
+        document.getElementById('pontuacao').style.display = "flex"
+        document.getElementById('jogo').style.display = "flex"
+        document.getElementById('btnIniciarQuiz').style.display = "none"
+
+        document.getElementById('qtdQuestoes').innerHTML = quantidadeDeQuestoes
+
+        preencherHTMLcomQuestaoAtual(0)
+
+        btnSubmeter.disabled = false
+        btnProx.disabled = true
+        // btnConcluir.disabled = true
+        btnTentarNovamente.disabled = true
+    }
+
+    function preencherHTMLcomQuestaoAtual(index) {
+        habilitarAlternativas(true)
+        const questaoAtual = listaDeQuestoes[index]
+        numeroDaQuestaoAtual = index
+        console.log("questaoAtual")
+        console.log(questaoAtual)
+        document.getElementById("spanNumeroDaQuestaoAtual").innerHTML = Number(index) + 1 // ajustando porque o index começa em 0
+        document.getElementById("spanQuestaoExibida").innerHTML = questaoAtual.pergunta;
+        document.getElementById("labelOpcaoUm").innerHTML = questaoAtual.alternativaA;
+        document.getElementById("labelOpcaoDois").innerHTML = questaoAtual.alternativaB;
+        document.getElementById("labelOpcaoTres").innerHTML = questaoAtual.alternativaC;
+        document.getElementById("labelOpcaoQuatro").innerHTML = questaoAtual.alternativaD;
+    }
+
+    function submeter() {
+        const options = document.getElementsByName("option"); // recupera alternativas no html
+
+        let hasChecked = false
+        for (let i = 0; i < options.length; i++) {
+            if (options[i].checked) {
+                hasChecked = true
+                break
+            }
+        }
+
+        if (!hasChecked) {
+            alert("Não há alternativas escolhidas. Escolha uma opção.")
+        } else {
+            btnSubmeter.disabled = true
+            btnProx.disabled = false
+
+            habilitarAlternativas(false)
+
+            checarResposta()
+        }
+    }
+
+    function habilitarAlternativas(trueOrFalse) {
+        let opcaoEscolhida = trueOrFalse ? false : true
+
+        primeiraOpcao.disabled = opcaoEscolhida
+        segundaOpcao.disabled = opcaoEscolhida
+        terceiraOpcao.disabled = opcaoEscolhida
+        quartaOpcao.disabled = opcaoEscolhida
+
+    }
+
+    function avancar() {
+        btnProx.disabled = true
+        btnSubmeter.disabled = false
+
+        desmarcarRadioButtons()
+
+        if (numeroDaQuestaoAtual < quantidadeDeQuestoes - 1) {
+            preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual)
+        } else if (numeroDaQuestaoAtual == quantidadeDeQuestoes - 1) {
+            alert("Atenção... a próxima é a ultima questão!")
+            preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual)
+        } else {
+            finalizarJogo()
+        }
+        limparCoresBackgroundOpcoes()
+    }
+
+    function tentarNovamente() {
+        // atualiza a página
+        window.location.reload()
+    }
+
+    function checarResposta() {
+        const questaoAtual = listaDeQuestoes[numeroDaQuestaoAtual] // questão atual 
+        const respostaQuestaoAtual = questaoAtual.alternativaCorreta // qual é a resposta correta da questão atual
+
+        const options = document.getElementsByName("option"); // recupera alternativas no html
+
+        let alternativaCorreta = null // variável para armazenar a alternativa correta
+
+        options.forEach((option) => {
+            if (option.value === respostaQuestaoAtual) {
+                console.log("alternativaCorreta está no componente: " + alternativaCorreta)
+                alternativaCorreta = option.labels[0].id
+            }
+        })
+
+        // verifica se resposta assinalada é correta
+        options.forEach((option) => {
+            if (option.checked === true && option.value === respostaQuestaoAtual) {
+                document.getElementById(alternativaCorreta).classList.add("text-success-with-bg")
+                pontuacaoFinal++
+                certas++
+                document.getElementById("spanCertas").innerHTML = certas
+                numeroDaQuestaoAtual++
+            } else if (option.checked && option.value !== respostaQuestaoAtual) {
+                const wrongLabelId = option.labels[0].id
+
+                document.getElementById(wrongLabelId).classList.add("text-danger-with-bg")
+                document.getElementById(alternativaCorreta).classList.add("text-success-with-bg")
+                tentativaIncorreta++
+                erradas++
+                document.getElementById("spanErradas").innerHTML = erradas
+                numeroDaQuestaoAtual++
+            }
+        })
+    }
+
+    function limparCoresBackgroundOpcoes() {
+        const options = document.getElementsByName("option");
+        options.forEach((option) => {
+            document.getElementById(option.labels[0].id).classList.remove("text-danger-with-bg")
+            document.getElementById(option.labels[0].id).classList.remove("text-success-with-bg")
+        })
+    }
+
+    function desmarcarRadioButtons() {
+        const options = document.getElementsByName("option");
+        for (let i = 0; i < options.length; i++) {
+            options[i].checked = false;
+        }
+    }
+
+    function finalizarJogo() {
+        let textoParaMensagemFinal = null
+        let classComCoresParaMensagemFinal = null
+        const porcentagemFinalDeAcertos = pontuacaoFinal / quantidadeDeQuestoes
+
+        if (porcentagemFinalDeAcertos <= 0.3) {
+            textoParaMensagemFinal = "Parece que você não estudou..."
+            classComCoresParaMensagemFinal = "text-danger-with-bg"
+        }
+        else if (porcentagemFinalDeAcertos > 0.3 && porcentagemFinalDeAcertos < 0.9) {
+            textoParaMensagemFinal = "Pode melhorar na próxima, hein!"
+            classComCoresParaMensagemFinal = "text-warning-with-bg"
+        }
+        else if (porcentagemFinalDeAcertos >= 0.9) {
+            textoParaMensagemFinal = "Uau, parabéns!"
+            classComCoresParaMensagemFinal = "text-success-with-bg"
+        }
+
+        textoParaMensagemFinal += "<br> Você acertou " + Math.round((porcentagemFinalDeAcertos)*100) + "% das questões."
+
+
+        document.getElementById('msgFinal').innerHTML = textoParaMensagemFinal
+        document.getElementById('msgFinal').classList.add(classComCoresParaMensagemFinal) 
+        document.getElementById('spanPontuacaoFinal').innerHTML = pontuacaoFinal
+
+        document.getElementById('jogo').classList.add("text-new-gray") 
+
+        btnProx.disabled = true
+        btnSubmeter.disabled = true
+        // btnConcluir.disabled = true
+        btnTentarNovamente.disabled = false
+
+    }
+</script>
